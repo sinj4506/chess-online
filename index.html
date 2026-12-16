@@ -37,12 +37,45 @@ main{max-width:1040px;padding:16px}header{padding:4px 0 8px;border-bottom:1px so
 .board.pixel-mode .sq.target:after{display:none}
 .board.pixel-mode .sq:focus-visible{outline:3px solid #e8bc32}
 #soundGate{position:fixed;inset:0;z-index:30;background:#090e14ed;display:grid;place-items:center;padding:20px;overflow:auto}.sound-card{max-width:440px;width:100%;background:#20282f;border:1px solid #394750;border-radius:18px;padding:24px;box-shadow:0 12px 48px #0008}.sound-card h2{font-size:25px;margin:10px 0}.sound-kicker{letter-spacing:2px;font-weight:700}.volume-label{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin-top:23px}.volume-label output{color:#bfdbce;font-variant-numeric:tabular-nums}.sound-card input[type=range]{width:100%;accent-color:#c6e1cb;padding:8px 0;border:0;background:transparent;touch-action:pan-y}.sound-tests{margin-top:18px}.sound-tests button{flex:1;font-size:13px}.sound-card #soundContinue,.sound-card #soundCancel{width:100%;margin-top:8px}.sound-card #soundCancel{background:transparent}#soundNotice{min-height:36px;line-height:1.5}.sound-card button{min-height:44px}
+
+/* Round-specific guidance. Keep the capture checklist visible near the board on mobile. */
+.round-guide{margin:0 0 12px;border-color:#4d5440;box-shadow:none;padding:12px;background:#222b2c}
+.round-guide h3{margin:0;font-size:15px;line-height:1.4;color:#f6cb76}
+.round-guide p{margin:5px 0 0;font-size:13px;line-height:1.45;color:#d8e2e0}
+.fusion-materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.fusion-material{display:flex;gap:6px;align-items:center;min-width:0;padding:6px;border:1px solid #48534f;border-radius:8px;background:#172022}
+.fusion-material .grave-piece{width:28px;height:28px;flex:0 0 28px}
+.fusion-material strong,.fusion-material small{display:block;white-space:nowrap}
+.fusion-material strong{font-size:12px}
+.fusion-material small{color:#b5c2c0;font-size:10px;margin-top:2px}
+.fusion-material.collected{border-color:#77ba91;background:#20362b}
+.fusion-material.collected small{color:#a8efbd}
+#fusionGuide.ready{border-color:var(--gold);background:#333126}
+#fusionChatJump{margin-top:9px;font-size:13px;min-height:38px;padding:7px 12px;background:#f6cb76;color:#242a26;border-color:#f6cb76}
+#chatPanel.fusion-ready{border-color:#f6cb76;box-shadow:0 0 0 2px #f6cb7644;scroll-margin:10px}
+#chatForm.fusion-ready input{border-color:#f6cb76;outline:1px solid #f6cb7644}
+#fusionChatHint{background:#382f1b;border:1px solid #a18141;border-radius:7px;padding:8px;margin:8px 0;color:#ffe5a4;font-size:13px;line-height:1.5}
+#roundThreeGuide{background:#22292d;border-color:#59666b}
+#roundThreeGuide h3{color:#e5ebee}
+.chat .fusion-joke{border-left:3px solid #f6cb76;border-radius:4px;padding:7px 9px;background:#332c1e;color:#ffe2a4;line-height:1.55;font-weight:650}
+@media(max-width:420px){.round-guide{padding:9px;margin-bottom:9px}.fusion-material{padding:5px 3px;gap:3px}.fusion-material .grave-piece{width:24px;height:24px;flex-basis:24px}.round-guide p{font-size:12px}}
 </style></head><body><main><header><h1>♞ CHESS ONLINE</h1><div class="row"><button id="lobbyBack" hidden>대기실로</button><button id="sound">소리 설정</button></div></header>
 <section id="themeSetup" class="panel" hidden><h2>기본 브금 · 최초 1회 등록</h2><p>보내준 MP3를 선택한 뒤 데이터 복사를 누르세요. 파일은 이 화면에서 서버로 전송하지 않습니다.</p><input id="setupMp3" type="file" accept="audio/*,.mp3" style="max-width:100%"><p><button id="setupCopy" class="primary" disabled>음원 데이터 복사</button></p><p id="setupMsg" role="status" class="muted"></p><textarea id="setupPayload" readonly rows="3" style="width:100%;background:#111;color:#eee" placeholder="음원 데이터"></textarea><p>Render의 Secret Files에 <strong>chess-theme.b64.txt</strong>라는 이름으로 붙여넣고 저장하세요.</p><a href="https://dashboard.render.com/web/srv-dcgm3cl9fdbs73c1lb3g/env" target="_blank" rel="noopener" style="color:#c5e7ff">Render 환경 설정 열기</a><p><a href="/" style="color:#c5e7ff">게임으로 돌아가기</a></p></section><section id="lobby" class="panel"><h2>친선 대국 · 3판</h2><p class="muted">초대 링크로 친구 한 명과 대국합니다. 예능용 친선 경기입니다.</p><button id="create" class="primary">대국방 만들기</button><p id="connecting" class="muted"></p></section>
 <section id="game" hidden><div class="row spread panel"><strong id="round">ROUND 1 / 3</strong><span id="score" class="mono">0 : 0</span><span id="online" class="muted"></span></div>
-<div class="layout"><section><div class="row spread"><strong id="topName">흑</strong><span id="topGrave" class="grave"></span></div><div id="board" class="board" aria-label="체스판"></div><div class="row spread"><strong id="bottomName">백</strong><span id="bottomGrave" class="grave"></span></div><div id="status" class="panel status"></div><div id="promotion" hidden></div><div class="row"><button id="resign">기권</button><button id="draw" hidden>무승부 선언</button><button id="next" class="primary" hidden>다음 대국 준비</button></div></section><aside>
+<div class="layout"><section>
+  <section id="fusionGuide" class="panel round-guide" aria-labelledby="fusionGuideTitle" hidden>
+    <h3 id="fusionGuideTitle">체크메이트의 거신병 소환</h3>
+    <p id="fusionGuideStep" role="status"></p>
+    <div id="fusionMaterials" class="fusion-materials" aria-label="융합 소재 기물"></div>
+    <button id="fusionChatJump" type="button" hidden>채팅창으로 이동</button>
+  </section>
+  <section id="roundThreeGuide" class="panel round-guide" role="status" hidden>
+    <h3>최종 대국 안내</h3>
+    <p>이번 판은 백은 함정카드도 체크메이트의 거신병도 못 씁니다.</p>
+  </section>
+  <div class="row spread"><strong id="topName">흑</strong><span id="topGrave" class="grave"></span></div><div id="board" class="board" aria-label="체스판"></div><div class="row spread"><strong id="bottomName">백</strong><span id="bottomGrave" class="grave"></span></div><div id="status" class="panel status"></div><div id="promotion" hidden></div><div class="row"><button id="resign">기권</button><button id="draw" hidden>무승부 선언</button><button id="next" class="primary" hidden>다음 대국 준비</button></div></section><aside>
 <div id="invitePanel" class="panel" hidden><strong>친구 초대</strong><p class="muted">초대 링크를 한 명에게만 보내세요.</p><input id="roomLink" readonly><button id="copy">링크 복사</button></div>
-<div class="panel"><div class="row spread"><strong>게임 채팅</strong><span class="muted">실시간</span></div><div id="chat" class="chat" role="log"></div><form id="chatForm"><input id="message" maxlength="250" placeholder="메시지 입력" autocomplete="off"><button>전송</button></form></div>
+<div id="chatPanel" class="panel"><div class="row spread"><strong>게임 채팅</strong><span class="muted">실시간</span></div><div id="fusionChatHint" role="status" hidden>소환 조건 달성! 내 차례에 아래 채팅창에 <strong>융합</strong>을 입력하고 전송하세요.</div><div id="chat" class="chat" role="log"></div><form id="chatForm"><input id="message" maxlength="250" placeholder="메시지 입력" autocomplete="off"><button>전송</button></form></div>
 <div id="hostPanel" class="panel" hidden><strong>방 설정</strong><p id="audioHelp" class="muted">기본 음원 상태</p><input type="file" id="audioFile" accept="audio/mpeg,.mp3"><p id="audioStatus" class="muted" aria-live="polite">등록된 음원이 없습니다. MP3를 한 번 선택하면 이 브라우저에 저장됩니다.</p><button id="testMusic" type="button" disabled>브금 테스트</button> <button id="stopMusic" type="button">브금 정지</button></div></aside></div></section><p id="error"></p></main>
 <div id="soundGate" hidden role="dialog" aria-modal="true" aria-labelledby="soundHeading"><section class="sound-card"><div class="muted sound-kicker">CHESS ONLINE · AUDIO</div><h2 id="soundHeading">소리 설정</h2><p class="muted">대국 전에 편안한 볼륨으로 조절하세요.</p><label class="volume-label" for="musicVol">음악 <output id="musicValue">65%</output></label><input id="musicVol" type="range" min="0" max="100" value="65"><label class="volume-label" for="effectsVol">효과음 <output id="effectsValue">75%</output></label><input id="effectsVol" type="range" min="0" max="100" value="75"><div class="row sound-tests"><button id="previewMusic" type="button">음악 미리 듣기</button><button id="previewEffect" type="button">효과음 테스트</button></div><p id="soundNotice" class="muted" role="status">미리 듣기는 볼륨 확인용 음악입니다.</p><button id="soundContinue" class="primary">설정 완료 · 입장</button><button id="soundCancel" type="button">취소</button></section></div>
 <div id="overlay" hidden><div id="effect" class="fx"><div id="fxIcon" class="fxIcon"></div><h2 id="fxTitle"></h2><p id="fxText"></p></div></div>
@@ -123,7 +156,7 @@ function stopTheme(){fxSerial++;liveMusicGain=null;pendingMusic=false;testingMus
 let frag=new URLSearchParams(location.hash.slice(1));room=frag.get('room')||'';token=room?sessionStorage.getItem('chess:'+room)||'':'';
 const send=x=>{if(socket?.readyState===1)socket.send(JSON.stringify(x));else error('연결이 끊겼습니다. 재접속 중입니다.')};
 function error(s){$('error').textContent=s}
-function connect(){clearTimeout(reconnectTimer);socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/socket');socket.onopen=()=>{ $('connecting').textContent='연결됨';if(token&&room)send({type:'auth',room,token});else if(frag.get('join'))send({type:'join',invite:frag.get('join')});else if(entryIntent==='create')send({type:'create'})};socket.onclose=()=>{$('online').textContent='재접속 중';$('connecting').textContent='서버 연결 중';reconnectTimer=setTimeout(connect,1800)};socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='error'){error(m.message);return}if(m.type==='auth'){entryIntent='';room=m.room;token=m.token;me=m.color;invite=m.invite||'';sessionStorage.setItem('chess:'+room,token);history.replaceState(null,'','#room='+room);frag=new URLSearchParams(location.hash.slice(1));$('lobby').hidden=true;$('game').hidden=false;$('lobbyBack').hidden=false;$('hostPanel').hidden=me!=='w';$('invitePanel').hidden=!invite;if(invite)$('roomLink').value=location.origin+'/#join='+invite;error('')}if(m.type==='state'){let prev=state;state=m.state;sel=-1;pending=null;render();if(state.audioVersion!==audioVersion){audioVersion=state.audioVersion;loadAudio()}if(me==='w'){if(state.defaultAudio){$('audioFile').hidden=true;$('audioHelp').textContent='서버 기본 음원 · 모든 방에 자동 적용';if(!testingMusic)audioNote('기본 브금 등록됨');$('testMusic').disabled=false;}else if(state.audioVersion){$('audioFile').hidden=false;$('testMusic').disabled=false;if(!uploadingAudio&&$('audioStatus').textContent.includes('미등록'))audioNote('음원 등록됨')}else{$('audioFile').hidden=false;$('audioHelp').textContent='서버 기본 음원 미등록 · 임시 음원 선택 가능';restoreTheme()}}if(prev&&state.event&&state.event.id>seen)effect(state.event);seen=state.event?.id||seen;error('')}}}
+function connect(){clearTimeout(reconnectTimer);socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/socket');socket.onopen=()=>{ $('connecting').textContent='연결됨';if(token&&room)send({type:'auth',room,token});else if(frag.get('join'))send({type:'join',invite:frag.get('join')});else if(entryIntent==='create')send({type:'create'})};socket.onclose=()=>{$('online').textContent='재접속 중';$('connecting').textContent='서버 연결 중';reconnectTimer=setTimeout(connect,1800)};socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='error'){error(m.message);return}if(m.type==='auth'){entryIntent='';const roomChanged=room!==m.room||!state;room=m.room;token=m.token;me=m.color;invite=m.invite||'';if(roomChanged){state=null;resetRoundGuides()}sessionStorage.setItem('chess:'+room,token);history.replaceState(null,'','#room='+room);frag=new URLSearchParams(location.hash.slice(1));$('lobby').hidden=true;$('game').hidden=false;$('lobbyBack').hidden=false;$('hostPanel').hidden=me!=='w';$('invitePanel').hidden=!invite;if(invite)$('roomLink').value=location.origin+'/#join='+invite;error('')}if(m.type==='state'){let prev=state;state=m.state;sel=-1;pending=null;updateChatJokes(!!prev&&prev.round===state.round);render();if(state.audioVersion!==audioVersion){audioVersion=state.audioVersion;loadAudio()}if(me==='w'){if(state.defaultAudio){$('audioFile').hidden=true;$('audioHelp').textContent='서버 기본 음원 · 모든 방에 자동 적용';if(!testingMusic)audioNote('기본 브금 등록됨');$('testMusic').disabled=false;}else if(state.audioVersion){$('audioFile').hidden=false;$('testMusic').disabled=false;if(!uploadingAudio&&$('audioStatus').textContent.includes('미등록'))audioNote('음원 등록됨')}else{$('audioFile').hidden=false;$('audioHelp').textContent='서버 기본 음원 미등록 · 임시 음원 선택 가능';restoreTheme()}}if(prev&&state.event&&state.event.id>seen)effect(state.event);seen=state.event?.id||seen;error('')}}}
 function unlock(){try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running'){ctx.resume().then(()=>{$('sound').textContent='소리 설정';if(pendingMusic)specialMusic()}).catch(()=>{$('sound').textContent='소리 다시 켜기'})}else{$('sound').textContent='소리 설정';if(pendingMusic)specialMusic()}if(state?.audioVersion)loadAudio()}catch{$('sound').textContent='소리 다시 켜기'}}
 $('lobbyBack').onclick=()=>{if(state&&!state.result&&state.online===2&&!confirm('대기실로 돌아갈까요? 진행 중인 대국에서 연결이 끊어집니다.'))return;stopTheme();sessionStorage.removeItem('chess:'+room);location.replace(location.pathname+location.search)};$('sound').onclick=()=>openSoundGate('settings');$('create').onclick=()=>openSoundGate('create');$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('roomLink').value);$('copy').textContent='복사됨'}catch{$('roomLink').select()}};$('chatForm').onsubmit=e=>{e.preventDefault();unlock();let text=$('message').value.trim();if(text){send({type:'chat',text});$('message').value=''}};$('resign').onclick=()=>{if(confirm('이 대국을 기권할까요?'))send({type:'resign'})};$('draw').onclick=()=>send({type:'draw'});$('next').onclick=()=>send({type:'next'});
 $('audioFile').onchange=()=>{unlock();const file=$('audioFile').files[0];if(file)uploadTheme(file,true)};
@@ -138,7 +171,82 @@ function choose(i){if(!state||state.result||state.turn!==me)return;let choices=s
 function flip(i){if(state?.round===2&&!state.result&&state.turn===me){sel=-1;send({type:'flip',square:i})}}
 function drawBoard(){const b=$('board');b.replaceChildren();let order=Array.from({length:64},(_,j)=>(j>>3)*16+(j&7));if(me==='b')order.reverse();const targets=state.moves.filter(m=>m[0]===sel).map(m=>m[1]);const cv=document.createElement('canvas');cv.className='board-pixels';cv.width=cv.height=960;cv.setAttribute('aria-hidden','true');const paint=cv.getContext('2d',{alpha:false});const sz=120;for(let j=0;j<64;j++){let i=order[j],p=state.board[i]||'.',x=document.createElement('button');x.className='sq '+(((i>>4)+(i&7))%2?'dark':'light')+(sel===i?' sel':state.last?.includes(i)?' last':'')+(targets.includes(i)?p==='.'?' target':' target capture':'');x.setAttribute('aria-label','abcdefgh'[i&7]+(8-(i>>4))+' '+p);let span=document.createElement('span');span.className='piece '+(p===p.toUpperCase()?'white':'black')+(state.flipped.includes(i)?' rot':'')+(p.toLowerCase()==='g'?' giant':'');span.innerHTML=pieceImage(p);x.append(span);if(j%8===0){let l=document.createElement('span');l.className='coord';l.textContent=8-(i>>4);x.append(l)}if(j>=56){let l=document.createElement('span');l.className='coord file';l.textContent='abcdefgh'[i&7];x.append(l)}const px=(j%8)*sz,py=(j>>3)*sz;paint.fillStyle=((i>>4)+(i&7))%2?'#738981':'#e9e8dd';paint.fillRect(px,py,sz,sz);if(sel===i||state.last?.includes(i)){paint.strokeStyle=sel===i?'#e8bc32':'#c99c45';paint.lineWidth=7;paint.strokeRect(px+3.5,py+3.5,sz-7,sz-7)}if(p!=='.'&&boardArt[p]){paint.save();paint.translate(px+sz/2,py+sz/2);if(state.flipped.includes(i))paint.rotate(Math.PI);const w=p.toLowerCase()==='g'?116:110;paint.drawImage(boardArt[p],-w/2,-w/2,w,w);paint.restore()}if(targets.includes(i)){paint.beginPath();paint.arc(px+sz/2,py+sz/2,p==='.'?13:51,0,Math.PI*2);if(p==='.'){paint.fillStyle='#234d3e99';paint.fill()}else{paint.strokeStyle='#234d3e99';paint.lineWidth=7;paint.stroke()}}paint.fillStyle=((i>>4)+(i&7))%2?'#f7f7ed':'#263b33';paint.font='bold 17px sans-serif';if(j%8===0)paint.fillText(String(8-(i>>4)),px+5,py+19);if(j>=56)paint.fillText('abcdefgh'[i&7],px+sz-17,py+sz-5);
 x.oncontextmenu=e=>{e.preventDefault();if(state.round!==2||e.pointerType==='touch'||held)return;held=true;flip(i);setTimeout(()=>held=false,400)};x.onpointerdown=e=>{if(e.button!==0||state.round!==2)return;held=false;clearTimeout(pressTimer);pressTimer=setTimeout(()=>{held=true;flip(i)},550)};x.onpointerup=x.onpointercancel=x.onpointerleave=()=>clearTimeout(pressTimer);x.onclick=()=>{if(held){held=false;return}unlock();choose(i)};b.append(x)}if(Object.keys(boardArt).length===14){b.classList.add('pixel-mode');b.prepend(cv)}else b.classList.remove('pixel-mode')}
-function render(){if(!state)return;drawBoard();$('promotion').hidden=true;$('round').textContent='ROUND '+state.round+' / 3';$('score').textContent='백 '+state.score.w+' : '+state.score.b+' 흑';$('online').textContent=state.online===2?'2 / 2 접속':'상대 대기 중';$('status').textContent=state.result?state.result.text:state.online<2?'상대의 입장을 기다리는 중':(state.turn===me?'내 차례':'상대 차례')+(state.check?' · 체크':'');$('topName').textContent=me==='w'?'흑 · 상대':'백 · 상대';$('bottomName').textContent=me==='w'?'백 · 나':'흑 · 나';let g=c=>state.grave.filter(p=>(p===p.toUpperCase()?'w':'b')===c).map(p=>'<span class="grave-piece">'+pieceImage(p)+'</span>').join('');$('topGrave').innerHTML=g(me==='w'?'b':'w');$('bottomGrave').innerHTML=g(me);$('next').hidden=!state.result||state.round===3;$('next').disabled=state.ready.includes(me);$('next').textContent=state.ready.includes(me)?'상대 준비 대기 중':'다음 대국 준비';$('draw').hidden=!state.claim||state.turn!==me||!!state.result;$('resign').disabled=!!state.result||state.online<2;let chat=$('chat');chat.replaceChildren();for(const m of state.chat){let x=document.createElement('div');if(m.who==='SYSTEM')x.className='system';x.textContent=m.who+': '+m.text;chat.append(x)}chat.scrollTop=chat.scrollHeight}
+
+const fusionMaterials=[['q','퀸'],['r','룩'],['b','비숍']];
+const fusionJoke='체스에 융합이 어디있습니까? 정신 차리십쇼 휴먼. 이건 유희왕이아닙니다;;';
+const fusionCommands=new Set(['융합','융합소환','거신병','거신병소환','체크메이트의거신병','체크메이트의거신병소환']);
+function isFusionCommand(text){return fusionCommands.has(String(text||'').normalize('NFKC').trim().replace(/^[/!]/,'').replace(/\s+/g,''))}
+function hasFusionMaterials(s,color){return !!s&&fusionMaterials.every(([p])=>s.grave.includes(color==='w'?p.toUpperCase():p))}
+function blackFusionUsed(s){
+  return (typeof s.board==='string'?s.board.includes('g'):Object.values(s.board).includes('g'))||s.grave.includes('g')||
+    (s.event?.kind==='fusion'&&String(s.event.text).startsWith('흑'));
+}
+let guideSignature='',guideSummoned=false;
+function renderRoundGuide(){
+  if(!state||!me)return;
+  const show=state.round===2&&me==='b'&&!state.result;
+  $('roundThreeGuide').hidden=state.round!==3;
+  $('fusionGuide').hidden=!show;
+  if(state.round!==2)guideSummoned=false;
+  if(show&&blackFusionUsed(state))guideSummoned=true;
+  const collected=fusionMaterials.map(([p])=>state.grave.includes(p));
+  const canSummon=show&&!guideSummoned&&collected.every(Boolean);
+  $('fusionGuide').classList.toggle('ready',canSummon);
+  $('chatPanel').classList.toggle('fusion-ready',canSummon);
+  $('chatForm').classList.toggle('fusion-ready',canSummon);
+  $('fusionChatHint').hidden=!canSummon;
+  $('fusionChatJump').hidden=!canSummon;
+  const placeholder=canSummon?'융합을 입력하세요':'메시지 입력';
+  if($('message').placeholder!==placeholder)$('message').placeholder=placeholder;
+  if(!show){guideSignature='';return}
+  const hint=guideSummoned?'체크메이트의 거신병 소환 완료!':canSummon
+    ?state.turn==='b'?'소재 3/3 완료! 지금 채팅창에 융합을 입력하세요.':'소재 3/3 완료! 내 차례에 채팅창에 융합을 입력하세요.'
+    :'내 퀸·룩·비숍을 하나씩 상대에게 잡히게 하세요. ('+collected.filter(Boolean).length+'/3)';
+  if($('fusionGuideStep').textContent!==hint)$('fusionGuideStep').textContent=hint;
+  $('fusionMaterials').hidden=guideSummoned;
+  const signature=collected.join(',')+'|'+Object.keys(artCache).length;
+  if(signature!==guideSignature){
+    guideSignature=signature;
+    $('fusionMaterials').replaceChildren();
+    fusionMaterials.forEach(([piece,label],i)=>{
+      const item=document.createElement('div');
+      item.className='fusion-material'+(collected[i]?' collected':'');
+      item.innerHTML='<span class="grave-piece">'+pieceImage(piece)+'</span><span><strong>'+label+'</strong><small>'+(collected[i]?'✓ 묘지 도착':'묘지로 보내기')+'</small></span>';
+      $('fusionMaterials').append(item);
+    });
+  }
+}
+$('fusionChatJump').onclick=()=>{
+  $('chatForm').scrollIntoView({block:'center',behavior:'smooth'});
+  $('message').focus({preventScroll:true});
+};
+
+// Derive system replies from newly received shared chat messages and the grave
+// at the time of receipt. Old commands must never become eligible retroactively.
+let chatKeys=[],chatJokes=[];
+function resetRoundGuides(){
+  guideSignature='';guideSummoned=false;chatKeys=[];chatJokes=[];
+  try{
+    const old=JSON.parse(sessionStorage.getItem('chess-round-chat:'+room)||'null');
+    if(old&&Array.isArray(old.keys)&&Array.isArray(old.jokes)&&old.keys.length===old.jokes.length){
+      chatKeys=old.keys;chatJokes=old.jokes;
+    }
+  }catch{}
+}
+function updateChatJokes(allowNew){
+  const keys=state.chat.map(m=>JSON.stringify(m));
+  let overlap=Math.min(chatKeys.length,keys.length);
+  while(overlap&&!keys.slice(0,overlap).every((k,i)=>k===chatKeys[chatKeys.length-overlap+i]))overlap--;
+  const kept=overlap?chatJokes.slice(-overlap):[];
+  for(let i=overlap;i<keys.length;i++){
+    const m=state.chat[i],color=m.who==='흑'?'b':m.who==='백'?'w':null;
+    kept.push(!!(allowNew&&state.round===3&&!state.result&&color&&isFusionCommand(m.text)&&hasFusionMaterials(state,color)));
+  }
+  chatKeys=keys;chatJokes=kept;
+  try{sessionStorage.setItem('chess-round-chat:'+room,JSON.stringify({keys:chatKeys,jokes:chatJokes}))}catch{}
+}
+
+function render(){if(!state)return;renderRoundGuide();drawBoard();$('promotion').hidden=true;$('round').textContent='ROUND '+state.round+' / 3';$('score').textContent='백 '+state.score.w+' : '+state.score.b+' 흑';$('online').textContent=state.online===2?'2 / 2 접속':'상대 대기 중';$('status').textContent=state.result?state.result.text:state.online<2?'상대의 입장을 기다리는 중':(state.turn===me?'내 차례':'상대 차례')+(state.check?' · 체크':'');$('topName').textContent=me==='w'?'흑 · 상대':'백 · 상대';$('bottomName').textContent=me==='w'?'백 · 나':'흑 · 나';let g=c=>state.grave.filter(p=>(p===p.toUpperCase()?'w':'b')===c).map(p=>'<span class="grave-piece">'+pieceImage(p)+'</span>').join('');$('topGrave').innerHTML=g(me==='w'?'b':'w');$('bottomGrave').innerHTML=g(me);$('next').hidden=!state.result||state.round===3;$('next').disabled=state.ready.includes(me);$('next').textContent=state.ready.includes(me)?'상대 준비 대기 중':'다음 대국 준비';$('draw').hidden=!state.claim||state.turn!==me||!!state.result;$('resign').disabled=!!state.result||state.online<2;let chat=$('chat');chat.replaceChildren();for(const [i,m] of state.chat.entries()){let x=document.createElement('div');if(m.who==='SYSTEM')x.className='system';x.textContent=m.who+': '+m.text;chat.append(x);if(chatJokes[i]){let reply=document.createElement('div');reply.className='system fusion-joke';reply.textContent='SYSTEM: '+fusionJoke;chat.append(reply)}}chat.scrollTop=chat.scrollHeight}
 rasterizePieces().then(()=>{if(state)render()});if(location.hash!=='#music-setup'){if(token&&room)openSoundGate('auth');else if(frag.get('join'))openSoundGate('join')}document.addEventListener('pointerdown',()=>{if(connectionStarted&&$('soundGate').hidden&&(!ctx||ctx.state!=='running'||pendingMusic))unlock()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx?.state!=='running')$('sound').textContent='소리 다시 켜기'});
 </script><script>
 if(location.hash==='#music-setup'){
