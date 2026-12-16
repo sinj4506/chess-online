@@ -14,6 +14,16 @@ if (upstream.protocol !== 'https:' || upstream.origin !== process.env.GAME_ORIGI
 }
 const origin = 'https://' + host;
 const html = fs.readFileSync(path.join(__dirname, 'index.html'));
+// Expose only the explicitly selected, unmodified channel artwork.
+const artFiles = new Map(
+  ['4706','4707','4708','4709','4710','4712','4713','6008','6014','6017'].map(id => {
+    const name = id + '.png';
+    const file = path.join(__dirname, 'art', name);
+    const size = fs.statSync(file).size;
+    if (!size) throw new Error('Empty artwork: ' + name);
+    return ['/art/' + name, { file, size }];
+  })
+);
 const csp = [
   "default-src 'none'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:", "media-src 'self' blob:", "connect-src 'self' wss://" + host,
@@ -51,7 +61,19 @@ const server = http.createServer((req, res) => {
     res.setHeader('Content-Security-Policy', csp);
     return reply(res, 200, html);
   }
-  if (url === '/favicon.ico') return reply(res, 204);
+  if (url === '/favicon.ico' && ['GET','HEAD'].includes(method)) {
+    res.setHeader('Location', '/art/4713.png');
+    return reply(res, 302);
+  }
+  const art = artFiles.get(url);
+  if (art && ['GET','HEAD'].includes(method)) {
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Content-Length', art.size);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    if (method === 'HEAD') return res.writeHead(200).end();
+    res.writeHead(200);
+    return pipeline(fs.createReadStream(art.file), res, () => {});
+  }
   if (url === '/robots.txt') return reply(res, 200, 'User-agent: *\nDisallow: /\n');
 
   // Forward only the authenticated room-audio API to the fixed upstream.
@@ -125,3 +147,4 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 server.listen(process.env.PORT || 10000, '0.0.0.0', () => console.log('Chess lobby ready'));
+
