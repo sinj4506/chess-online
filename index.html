@@ -269,7 +269,7 @@ function stopTheme(){fxSerial++;liveMusicGain=null;pendingMusic=false;testingMus
 let frag=new URLSearchParams(location.hash.slice(1));room=frag.get('room')||'';token=room?sessionStorage.getItem('chess:'+room)||'':'';
 const send=x=>{if(socket?.readyState===1)socket.send(JSON.stringify(x));else error('연결이 끊겼습니다. 재접속 중입니다.')};
 function error(s){$('error').textContent=s}
-function connect(){clearTimeout(reconnectTimer);socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/socket');socket.onopen=()=>{ $('connecting').textContent='연결됨';if(token&&room)send({type:'auth',room,token});else if(frag.get('join'))send({type:'join',invite:frag.get('join')});else if(entryIntent==='create')send({type:'create'})};socket.onclose=()=>{$('online').textContent='재접속 중';$('connecting').textContent='서버 연결 중';reconnectTimer=setTimeout(connect,1800)};socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='error'){error(m.message);return}if(m.type==='auth'){entryIntent='';const roomChanged=room!==m.room||!state;room=m.room;token=m.token;me=m.color;invite=m.invite||'';if(roomChanged){state=null;resetRoundGuides()}sessionStorage.setItem('chess:'+room,token);history.replaceState(null,'','#room='+room);frag=new URLSearchParams(location.hash.slice(1));$('lobby').hidden=true;$('game').hidden=false;$('lobbyBack').hidden=false;$('hostPanel').hidden=me!=='w';$('invitePanel').hidden=!invite;if(invite)$('roomLink').value=location.origin+'/#join='+invite;error('')}if(m.type==='state'){let prev=state;state=m.state;sel=-1;pending=null;updateChatJokes(!!prev&&prev.round===state.round);render();if(state.audioVersion!==audioVersion){audioVersion=state.audioVersion;loadAudio()}if(me==='w'){if(state.defaultAudio){$('audioFile').hidden=true;$('audioHelp').textContent='서버 기본 음원 · 모든 방에 자동 적용';if(!testingMusic)audioNote('기본 브금 등록됨');$('testMusic').disabled=false;}else if(state.audioVersion){$('audioFile').hidden=false;$('testMusic').disabled=false;if(!uploadingAudio&&$('audioStatus').textContent.includes('미등록'))audioNote('음원 등록됨')}else{$('audioFile').hidden=false;$('audioHelp').textContent='서버 기본 음원 미등록 · 임시 음원 선택 가능';restoreTheme()}}if(prev&&state.event&&state.event.id>seen)effect(state.event);seen=state.event?.id||seen;error('')}}}
+function connect(){clearTimeout(reconnectTimer);socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/socket');socket.onopen=()=>{ $('connecting').textContent='연결됨';if(token&&room)send({type:'auth',room,token});else if(frag.get('join'))send({type:'join',invite:frag.get('join')});else if(entryIntent==='create')send({type:'create'})};socket.onclose=()=>{$('online').textContent='재접속 중';$('connecting').textContent='서버 연결 중';reconnectTimer=setTimeout(connect,1800)};socket.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='error'){error(m.message);return}if(m.type==='auth'){entryIntent='';const roomChanged=room!==m.room||!state;room=m.room;token=m.token;me=m.color;invite=m.invite||'';if(roomChanged){state=null;resetRoundGuides()}sessionStorage.setItem('chess:'+room,token);history.replaceState(null,'','#room='+room);frag=new URLSearchParams(location.hash.slice(1));$('lobby').hidden=true;$('game').hidden=false;$('lobbyBack').hidden=false;$('hostPanel').hidden=me!=='w';$('invitePanel').hidden=!invite;if(invite)$('roomLink').value=location.origin+'/#join='+invite;error('')}if(m.type==='state'){let prev=state;state=m.state;sel=-1;pending=null;updateChatJokes(prev);render();if(state.audioVersion!==audioVersion){audioVersion=state.audioVersion;loadAudio()}if(me==='w'){if(state.defaultAudio){$('audioFile').hidden=true;$('audioHelp').textContent='서버 기본 음원 · 모든 방에 자동 적용';if(!testingMusic)audioNote('기본 브금 등록됨');$('testMusic').disabled=false;}else if(state.audioVersion){$('audioFile').hidden=false;$('testMusic').disabled=false;if(!uploadingAudio&&$('audioStatus').textContent.includes('미등록'))audioNote('음원 등록됨')}else{$('audioFile').hidden=false;$('audioHelp').textContent='서버 기본 음원 미등록 · 임시 음원 선택 가능';restoreTheme()}}if(prev&&state.event&&state.event.id>seen)effect(state.event);seen=state.event?.id||seen;error('')}}}
 function unlock(){try{ctx ||= new (window.AudioContext||window.webkitAudioContext)();if(ctx.state!=='running'){ctx.resume().then(()=>{$('sound').textContent='소리 설정';if(pendingMusic)specialMusic()}).catch(()=>{$('sound').textContent='소리 다시 켜기'})}else{$('sound').textContent='소리 설정';if(pendingMusic)specialMusic()}if(state?.audioVersion)loadAudio()}catch{$('sound').textContent='소리 다시 켜기'}}
 $('lobbyBack').onclick=()=>{if(state&&!state.result&&state.online===2&&!confirm('대기실로 돌아갈까요? 진행 중인 대국에서 연결이 끊어집니다.'))return;stopTheme();sessionStorage.removeItem('chess:'+room);location.replace(location.pathname+location.search)};$('sound').onclick=()=>openSoundGate('settings');$('create').onclick=()=>openSoundGate('create');$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('roomLink').value);$('copy').textContent='복사됨'}catch{$('roomLink').select()}};$('chatForm').onsubmit=e=>{e.preventDefault();unlock();let text=$('message').value.trim();if(text){send({type:'chat',text});$('message').value=''}};$('resign').onclick=()=>{if(confirm('이 대국을 기권할까요?'))send({type:'resign'})};$('draw').onclick=()=>send({type:'draw'});$('next').onclick=()=>send({type:'next'});
 $('audioFile').onchange=()=>{unlock();const file=$('audioFile').files[0];if(file)uploadTheme(file,true)};
@@ -296,13 +296,13 @@ function blackFusionUsed(s){
 }
 let guideSignature='',guideSummoned=false;
 const ROUND_THREE_NOTICE='이번 판은 백은 함정카드도 체크메이트의 거신병도 못 씁니다.';
-let boardNoticeRound=0,activeBoardNotice='',dismissedBoardNotices=new Set(),newBlackFusionJoke=false;
+let boardNoticeRound=0,activeBoardNotice='',dismissedBoardNotices=new Set(),newBlackFusionJoke=false,newBlackFusionFailure='';
 const noticeStorageKey=()=> 'chess-board-notices:'+room;
 function saveBoardNoticeDismissals(){
   try{sessionStorage.setItem(noticeStorageKey(),JSON.stringify([...dismissedBoardNotices]))}catch{}
 }
 function closeBoardNotice(remember=false){
-  if(remember&&activeBoardNotice&&activeBoardNotice!=='3-joke'){
+  if(remember&&activeBoardNotice&&activeBoardNotice!=='3-joke'&&activeBoardNotice!=='2-failure'){
     dismissedBoardNotices.add(activeBoardNotice);saveBoardNoticeDismissals();
   }
   activeBoardNotice='';
@@ -310,7 +310,7 @@ function closeBoardNotice(remember=false){
   $('board').inert=false;
 }
 function resetBoardNotices(){
-  boardNoticeRound=0;newBlackFusionJoke=false;closeBoardNotice();
+  boardNoticeRound=0;newBlackFusionJoke=false;newBlackFusionFailure='';closeBoardNotice();
   dismissedBoardNotices=new Set();
   try{
     const list=JSON.parse(sessionStorage.getItem(noticeStorageKey())||'[]');
@@ -322,7 +322,7 @@ function openBoardNotice(key,title,body='',tone='normal',repeat=false){
   if(activeBoardNotice&&activeBoardNotice!==key)closeBoardNotice(true);
   const box=$('boardNotice');
   // Art matches the current notice; no special-mode art is shown before the reveal.
-  const art={'2-start':'6017','2-ready':'4706','2-summoned':'6008','3-start':'4712','3-joke':'4708'}[key];
+  const art={'2-start':'6017','2-ready':'4706','2-summoned':'6008','2-failure':'4706','3-start':'4712','3-joke':'4708'}[key];
   $('boardNoticeArt').hidden=!art;
   if(art){const src='/art/'+art+'.png';if($('boardNoticeArt').getAttribute?.('src')!==src)$('boardNoticeArt').src=src}
   $('boardNoticeTitle').textContent=title;
@@ -352,8 +352,13 @@ function renderBoardNotice(canSummon,show){
   if(!state||!me)return;
   if(boardNoticeRound!==state.round){closeBoardNotice();boardNoticeRound=state.round}
   if(me!=='b'||state.result){
-    closeBoardNotice();newBlackFusionJoke=false;return;
+    closeBoardNotice();newBlackFusionJoke=false;newBlackFusionFailure='';return;
   }
+  if(state.round<=2&&newBlackFusionFailure){
+    openBoardNotice('2-failure','융합 소환 실패',newBlackFusionFailure,'normal',true);
+    newBlackFusionFailure='';return;
+  }
+  if(state.round<=2&&activeBoardNotice==='2-failure')return;
   if(state.round===2&&show){
     if(guideSummoned){
       openBoardNotice('2-summoned','체크메이트의 거신병 소환 완료!');
@@ -417,29 +422,45 @@ $('fusionChatJump').onclick=()=>{
 
 // Derive system replies from newly received shared chat messages and the grave
 // at the time of receipt. Old commands must never become eligible retroactively.
-let chatKeys=[],chatJokes=[];
+let chatKeys=[],chatJokes=[],chatFailures=[];
 function resetRoundGuides(){
-  guideSignature='';guideSummoned=false;chatKeys=[];chatJokes=[];resetBoardNotices();
+  guideSignature='';guideSummoned=false;chatKeys=[];chatJokes=[];chatFailures=[];resetBoardNotices();
   try{
     const old=JSON.parse(sessionStorage.getItem('chess-round-chat:'+room)||'null');
     if(old&&Array.isArray(old.keys)&&Array.isArray(old.jokes)&&old.keys.length===old.jokes.length){
-      chatKeys=old.keys;chatJokes=old.jokes;
+      chatKeys=old.keys;chatJokes=old.jokes;chatFailures=Array.isArray(old.failures)&&old.failures.length===old.keys.length?old.failures:old.keys.map(()=> '');
     }
   }catch{}
 }
-function updateChatJokes(allowNew){
+function fusionFailure(previous,current,color){
+  if(!previous||previous.round!==current.round||current.round>2||current.result||current.online!==2||
+    !hasFusionMaterials(current,color)||previous.turn!==current.turn||
+    JSON.stringify(previous.board)!==JSON.stringify(current.board))return '';
+  const giant=color==='w'?'G':'g';
+  if(Object.values(current.board).includes(giant)||current.grave.includes(giant))return '';
+  const name=color==='w'?'백':'흑';
+  if(current.turn!==color)return name+'의 융합 소환 실패: 자신의 차례가 아닙니다. 자기 차례에 다시 입력하세요.';
+  if(current.check)return name+'의 융합 소환 실패: 체크 상태입니다. 먼저 체크를 해소한 뒤 자기 차례에 다시 입력하세요.';
+  return '';
+}
+function updateChatJokes(previous){
+  const allowNew=!!previous&&previous.round===state.round;
   const keys=state.chat.map(m=>JSON.stringify(m));
   let overlap=Math.min(chatKeys.length,keys.length);
   while(overlap&&!keys.slice(0,overlap).every((k,i)=>k===chatKeys[chatKeys.length-overlap+i]))overlap--;
   const kept=overlap?chatJokes.slice(-overlap):[];
+  const failures=overlap?chatFailures.slice(-overlap):[];
   for(let i=overlap;i<keys.length;i++){
     const m=state.chat[i],color=m.who==='흑'?'b':m.who==='백'?'w':null;
     const joke=!!(allowNew&&state.round===3&&!state.result&&color&&isFusionCommand(m.text)&&hasFusionMaterials(state,color));
     kept.push(joke);
+    const failure=allowNew&&color&&isFusionCommand(m.text)?fusionFailure(previous,state,color):'';
+    failures.push(failure);
+    if(failure&&color==='b'&&me==='b')newBlackFusionFailure=failure;
     if(joke&&color==='b'&&me==='b')newBlackFusionJoke=true;
   }
-  chatKeys=keys;chatJokes=kept;
-  try{sessionStorage.setItem('chess-round-chat:'+room,JSON.stringify({keys:chatKeys,jokes:chatJokes}))}catch{}
+  chatKeys=keys;chatJokes=kept;chatFailures=failures;
+  try{sessionStorage.setItem('chess-round-chat:'+room,JSON.stringify({keys:chatKeys,jokes:chatJokes,failures:chatFailures}))}catch{}
 }
 
 let broadcastArtWarmed=false;
@@ -460,7 +481,7 @@ function renderStatus(){
   $('status').classList.toggle('waiting',waiting);
   if($('statusText').textContent!==label)$('statusText').textContent=label;
 }
-function render(){if(!state)return;warmBroadcastArt();renderRoundGuide();drawBoard();$('promotion').hidden=true;$('round').textContent='ROUND '+state.round+' / 3';$('score').textContent='백 '+state.score.w+' : '+state.score.b+' 흑';$('online').textContent=state.online===2?'2 / 2 접속':'상대 대기 중';renderStatus();$('topName').textContent=me==='w'?'흑 · 상대':'백 · 상대';$('bottomName').textContent=me==='w'?'백 · 나':'흑 · 나';let g=c=>state.grave.filter(p=>(p===p.toUpperCase()?'w':'b')===c).map(p=>'<span class="grave-piece">'+pieceImage(p)+'</span>').join('');$('topGrave').innerHTML=g(me==='w'?'b':'w');$('bottomGrave').innerHTML=g(me);$('next').hidden=!state.result||state.round===3;$('next').disabled=state.ready.includes(me);$('next').textContent=state.ready.includes(me)?'상대 준비 대기 중':'다음 대국 준비';$('draw').hidden=!state.claim||state.turn!==me||!!state.result;$('resign').disabled=!!state.result||state.online<2;let chat=$('chat');chat.replaceChildren();for(const [i,m] of state.chat.entries()){let x=document.createElement('div');if(m.who==='SYSTEM')x.className='system';x.textContent=m.who+': '+m.text;chat.append(x);if(chatJokes[i]){let reply=document.createElement('div');reply.className='system fusion-joke';reply.textContent='SYSTEM: '+fusionJoke;chat.append(reply)}}chat.scrollTop=chat.scrollHeight}
+function render(){if(!state)return;warmBroadcastArt();renderRoundGuide();drawBoard();$('promotion').hidden=true;$('round').textContent='ROUND '+state.round+' / 3';$('score').textContent='백 '+state.score.w+' : '+state.score.b+' 흑';$('online').textContent=state.online===2?'2 / 2 접속':'상대 대기 중';renderStatus();$('topName').textContent=me==='w'?'흑 · 상대':'백 · 상대';$('bottomName').textContent=me==='w'?'백 · 나':'흑 · 나';let g=c=>state.grave.filter(p=>(p===p.toUpperCase()?'w':'b')===c).map(p=>'<span class="grave-piece">'+pieceImage(p)+'</span>').join('');$('topGrave').innerHTML=g(me==='w'?'b':'w');$('bottomGrave').innerHTML=g(me);$('next').hidden=!state.result||state.round===3;$('next').disabled=state.ready.includes(me);$('next').textContent=state.ready.includes(me)?'상대 준비 대기 중':'다음 대국 준비';$('draw').hidden=!state.claim||state.turn!==me||!!state.result;$('resign').disabled=!!state.result||state.online<2;let chat=$('chat');chat.replaceChildren();for(const [i,m] of state.chat.entries()){let x=document.createElement('div');if(m.who==='SYSTEM')x.className='system';x.textContent=m.who+': '+m.text;chat.append(x);if(chatJokes[i]){let reply=document.createElement('div');reply.className='system fusion-joke';reply.textContent='SYSTEM: '+fusionJoke;chat.append(reply)}if(chatFailures[i]){let reply=document.createElement('div');reply.className='system fusion-failure';reply.textContent='SYSTEM: '+chatFailures[i];chat.append(reply)}}chat.scrollTop=chat.scrollHeight}
 rasterizePieces().then(()=>{if(state)render()});if(location.hash!=='#music-setup'){if(token&&room)openSoundGate('auth');else if(frag.get('join'))openSoundGate('join')}document.addEventListener('pointerdown',()=>{if(connectionStarted&&$('soundGate').hidden&&(!ctx||ctx.state!=='running'||pendingMusic))unlock()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx?.state!=='running')$('sound').textContent='소리 다시 켜기'});
 </script><script>
 if(location.hash==='#music-setup'){
